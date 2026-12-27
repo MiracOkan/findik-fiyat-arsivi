@@ -1,0 +1,12 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "akcakoca",
+ "unit": "kurus/kg",
+ "prices": {
+  "2026-12-25": {
+   "Sivri": 18431,
+   "Levant": 15842,
+   "Giresun": 18575
+  }
+ }
+}

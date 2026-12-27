@@ -1,0 +1,12 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "zonguldak",
+ "unit": "kurus/kg",
+ "prices": {
+  "2026-12-25": {
+   "Sivri": 18855,
+   "Levant": 15857,
+   "Giresun": 18702
+  }
+ }
+}

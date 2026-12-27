@@ -1,0 +1,12 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "carsamba",
+ "unit": "kurus/kg",
+ "prices": {
+  "2026-12-25": {
+   "Sivri": 18472,
+   "Levant": 16073,
+   "Giresun": 18560
+  }
+ }
+}

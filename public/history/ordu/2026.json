@@ -1,0 +1,14 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "ordu",
+ "unit": "kurus/kg",
+ "prices": {
+  "2026-12-24": {
+   "Giresun": 19062
+  },
+  "2026-12-25": {
+   "Sivri": 18898,
+   "Levant": 15670
+  }
+ }
+}

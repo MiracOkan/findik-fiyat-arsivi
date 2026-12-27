@@ -1,0 +1,14 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "trabzon",
+ "unit": "kurus/kg",
+ "prices": {
+  "2026-12-22": {
+   "Sivri": 18532
+  },
+  "2026-12-23": {
+   "Levant": 16738,
+   "Giresun": 19710
+  }
+ }
+}
