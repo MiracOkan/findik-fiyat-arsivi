@@ -3,6 +3,11 @@
  "center": "sakarya",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18603,
+   "Levant": 16148,
+   "Giresun": 19092
+  },
   "2026-12-25": {
    "Sivri": 18613,
    "Levant": 16158,

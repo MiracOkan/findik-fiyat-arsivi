@@ -3,6 +3,11 @@
  "center": "trabzon",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18522,
+   "Levant": 16728,
+   "Giresun": 19700
+  },
   "2026-12-22": {
    "Sivri": 18532
   },

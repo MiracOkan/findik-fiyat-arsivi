@@ -3,6 +3,11 @@
  "center": "kocaeli",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18617,
+   "Levant": 16077,
+   "Giresun": 18766
+  },
   "2026-12-25": {
    "Sivri": 18627,
    "Levant": 16087,

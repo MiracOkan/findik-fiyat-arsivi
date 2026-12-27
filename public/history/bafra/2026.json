@@ -3,6 +3,11 @@
  "center": "bafra",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18184,
+   "Levant": 15949,
+   "Giresun": 19026
+  },
   "2026-12-25": {
    "Sivri": 18194,
    "Levant": 15959,

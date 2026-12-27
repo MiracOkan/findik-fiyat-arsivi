@@ -3,6 +3,11 @@
  "center": "bartin",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18340,
+   "Levant": 16152,
+   "Giresun": 18671
+  },
   "2026-12-25": {
    "Sivri": 18350,
    "Levant": 16162,

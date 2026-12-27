@@ -3,6 +3,11 @@
  "center": "fatsa",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18646,
+   "Levant": 15819,
+   "Giresun": 19048
+  },
   "2026-12-25": {
    "Sivri": 18656,
    "Levant": 15829,

@@ -3,6 +3,11 @@
  "center": "akcakoca",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18421,
+   "Levant": 15832,
+   "Giresun": 18565
+  },
   "2026-12-25": {
    "Sivri": 18431,
    "Levant": 15842,

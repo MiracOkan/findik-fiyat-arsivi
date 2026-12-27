@@ -3,6 +3,11 @@
  "center": "alapli",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18252,
+   "Levant": 15524,
+   "Giresun": 18636
+  },
   "2026-12-25": {
    "Sivri": 18262,
    "Levant": 15534,

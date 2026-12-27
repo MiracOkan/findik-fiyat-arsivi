@@ -3,6 +3,11 @@
  "center": "zonguldak",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18845,
+   "Levant": 15847,
+   "Giresun": 18692
+  },
   "2026-12-25": {
    "Sivri": 18855,
    "Levant": 15857,

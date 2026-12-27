@@ -3,6 +3,11 @@
  "center": "giresun",
  "unit": "kurus/kg",
  "prices": {
+  "2026-12-20": {
+   "Sivri": 18243,
+   "Levant": 15896,
+   "Giresun": 18890
+  },
   "2026-12-25": {
    "Sivri": 18253,
    "Levant": 15906,
