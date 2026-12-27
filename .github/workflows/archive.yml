@@ -1,0 +1,56 @@
+name: Fiyat arşivi
+
+on:
+  schedule:
+    # UTC. İstanbul saatiyle 23:37 ve yedek çalışma 03:17.
+    - cron: "37 20 * * *"
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: price-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Bekleyen çalışma, önceki çalışmanın eklediği kaydı da alsın.
+          ref: ${{ github.ref_name }}
+      - run: node --test
+      - run: node archive.mjs
+      - name: Değişikliği kaydet
+        run: |
+          git add public/history
+          if git diff --cached --quiet; then
+            echo "Yeni fiyat yok."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fiyat arşivi: $(TZ=Europe/Istanbul date +%F)"
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+  deploy:
+    needs: archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
