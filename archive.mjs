@@ -1,6 +1,6 @@
 // Fındık TV'nin güncel şehir fiyatlarını merkez ve yıl başına JSON dosyalarına ekler.
 // Kullanım: node archive.mjs [çıktı klasörü]   (varsayılan: public/history)
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -68,29 +68,70 @@ export function parsePrices(html, today = istanbulToday()) {
   throw new Error("Şehir fiyat tablosu bulunamadı.");
 }
 
-/** Tüm dosyaları önce bellekte hazırlar; okuma hatasında hiçbirini değiştirmez. */
-export async function archive(records, directory) {
-  const files = new Map();
-  for (const { center, quality, date, cents } of records) {
-    const file = path.join(directory, center, `${date.slice(0, 4)}.json`);
-    if (!files.has(file)) {
-      const before = await readFile(file, "utf8").catch((error) => {
-        if (error.code === "ENOENT") return null;
-        throw error;
-      });
-      const prices = before === null ? {} : JSON.parse(before).prices;
-      if (!prices || typeof prices !== "object") throw new Error(`Bozuk arşiv dosyası: ${file}`);
-      files.set(file, { before, center, prices });
+const nextDay = (date) => new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const sortDays = (days) => Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));
+
+/**
+ * Yeni fiyat girilmeyen günleri kalite başına önceki fiyatla doldurur: ilk kayıttan düne kadar.
+ * Bugün yazılmaz; gün bitmeden yeni fiyat girilebilir.
+ */
+export function carriedPrices(prices, today) {
+  const carried = {};
+  for (const quality of QUALITIES) {
+    const first = Object.keys(prices).filter((date) => prices[date][quality]).sort()[0];
+    if (!first) continue;
+    let cents;
+    for (let date = first; date < today; date = nextDay(date)) {
+      const price = prices[date]?.[quality];
+      if (price) cents = price;
+      else carried[date] = { ...carried[date], [quality]: cents };
     }
-    const { prices } = files.get(file);
+  }
+  return carried;
+}
+
+/** Merkezin tüm yıl dosyalarını okur; `files` dosya metnini, `prices` birleşik gerçek fiyatları tutar. */
+async function readCenter(directory, center) {
+  const names = await readdir(path.join(directory, center)).catch((error) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  const files = new Map();
+  const prices = {};
+  for (const name of names.filter((name) => /^\d{4}\.json$/.test(name))) {
+    const file = path.join(directory, center, name);
+    const before = await readFile(file, "utf8");
+    const saved = JSON.parse(before).prices;
+    if (!saved || typeof saved !== "object") throw new Error(`Bozuk arşiv dosyası: ${file}`);
+    files.set(name.slice(0, 4), before);
+    Object.assign(prices, saved);
+  }
+  return { files, prices };
+}
+
+/**
+ * Tüm dosyaları önce bellekte hazırlar; okuma hatasında hiçbirini değiştirmez.
+ * `prices` yalnız kaynağın verdiği fiyatlardır. Sürdürülen fiyatlar `carried` alanındadır ve her
+ * çalışmada baştan hesaplanır; geç girilen veya silinen kayıt sonraki çalışmada düzelir.
+ */
+export async function archive(records, directory, today = istanbulToday()) {
+  const centers = new Map();
+  for (const { center, quality, date, cents } of records) {
+    if (!centers.has(center)) centers.set(center, await readCenter(directory, center));
+    const { prices } = centers.get(center);
     prices[date] = { ...prices[date], [quality]: cents };
   }
 
   const changed = [];
-  for (const [file, { before, center, prices }] of files) {
-    const sorted = Object.fromEntries(Object.entries(prices).sort(([a], [b]) => (a < b ? -1 : 1)));
-    const after = `${JSON.stringify({ source: SOURCE_URL, center, unit: "kurus/kg", prices: sorted }, null, 1)}\n`;
-    if (after !== before) changed.push([file, after]);
+  for (const [center, { files, prices }] of centers) {
+    const carried = carriedPrices(prices, today);
+    const years = new Set([...files.keys(), ...[prices, carried].flatMap((days) => Object.keys(days)).map((date) => date.slice(0, 4))]);
+    for (const year of [...years].sort()) {
+      const ofYear = (days) => sortDays(Object.fromEntries(Object.entries(days).filter(([date]) => date.startsWith(year))));
+      const content = { source: SOURCE_URL, center, unit: "kurus/kg", prices: ofYear(prices), carried: ofYear(carried) };
+      const after = `${JSON.stringify(content, null, 1)}\n`;
+      if (after !== files.get(year)) changed.push([path.join(directory, center, `${year}.json`), after]);
+    }
   }
   for (const [file, content] of changed) {
     await mkdir(path.dirname(file), { recursive: true });

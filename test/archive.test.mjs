@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { archive, istanbulToday, parseCell, parsePrices } from "../archive.mjs";
+import { archive, carriedPrices, istanbulToday, parseCell, parsePrices } from "../archive.mjs";
 
 const TODAY = "2026-12-27";
 const cell = (price, date) => `<td class="x"><div><span>₺${price}</span></div><span>${date}</span></td>`;
@@ -56,12 +56,53 @@ test("eski günleri korur, yılı ayırır ve tekrar çalışınca dosyayı değ
     { center: "ordu", quality: "Levant", date: "2026-12-31", cents: 200 },
     { center: "ordu", quality: "Sivri", date: "2027-01-01", cents: 300 },
   ];
-  await archive([old], directory);
-  assert.equal((await archive(next, directory)).length, 2);
-  assert.equal((await archive(next, directory)).length, 0);
+  await archive([old], directory, "2027-01-01");
+  assert.equal((await archive(next, directory, "2027-01-01")).length, 2);
+  assert.equal((await archive(next, directory, "2027-01-01")).length, 0);
   const read = async (year) => JSON.parse(await readFile(path.join(directory, "ordu", `${year}.json`), "utf8")).prices;
   assert.deepEqual(await read(2026), { "2026-12-31": { Sivri: 100, Levant: 200 } });
   assert.deepEqual(await read(2027), { "2027-01-01": { Sivri: 300 } });
+});
+
+test("boş günleri düne kadar işaretli doldurur, gerçek fiyatlara karıştırmaz", async (t) => {
+  const directory = await temporary(t);
+  const records = [
+    { center: "ordu", quality: "Giresun", date: "2026-12-24", cents: 300 },
+    { center: "ordu", quality: "Sivri", date: "2026-12-25", cents: 100 },
+  ];
+  const read = async () => JSON.parse(await readFile(path.join(directory, "ordu", "2026.json"), "utf8"));
+  await archive(records, directory, "2026-12-28");
+  const { prices, carried } = await read();
+  assert.deepEqual(prices, { "2026-12-24": { Giresun: 300 }, "2026-12-25": { Sivri: 100 } });
+  assert.deepEqual(carried, {
+    "2026-12-25": { Giresun: 300 },
+    "2026-12-26": { Sivri: 100, Giresun: 300 },
+    "2026-12-27": { Sivri: 100, Giresun: 300 },
+  });
+  assert.equal((await archive(records, directory, "2026-12-28")).length, 0);
+
+  // Geç girilen fiyat, o günden sonraki işaretli kayıtları da düzeltir.
+  await archive([{ center: "ordu", quality: "Sivri", date: "2026-12-26", cents: 110 }], directory, "2026-12-28");
+  const later = await read();
+  assert.deepEqual(later.prices["2026-12-26"], { Sivri: 110 });
+  assert.deepEqual(later.carried["2026-12-26"], { Giresun: 300 });
+  assert.deepEqual(later.carried["2026-12-27"], { Sivri: 110, Giresun: 300 });
+});
+
+test("yılbaşından sonra önceki yılın fiyatını yeni yılda sürdürür", async (t) => {
+  const directory = await temporary(t);
+  const old = [{ center: "ordu", quality: "Sivri", date: "2026-12-30", cents: 100 }];
+  await archive(old, directory, "2027-01-03");
+  const read = async (year) => JSON.parse(await readFile(path.join(directory, "ordu", `${year}.json`), "utf8"));
+  assert.deepEqual((await read(2026)).carried, { "2026-12-31": { Sivri: 100 } });
+  const { prices, carried } = await read(2027);
+  assert.deepEqual(prices, {});
+  assert.deepEqual(carried, { "2027-01-01": { Sivri: 100 }, "2027-01-02": { Sivri: 100 } });
+});
+
+test("fiyatı olmayan kaliteyi doldurmaz", () => {
+  assert.deepEqual(carriedPrices({}, TODAY), {});
+  assert.deepEqual(carriedPrices({ [TODAY]: { Sivri: 100 } }, TODAY), {});
 });
 
 test("bozuk arşiv dosyası varsa hiçbir dosyaya yazmaz", async (t) => {
