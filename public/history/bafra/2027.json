@@ -1,0 +1,13 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "bafra",
+ "unit": "kurus/kg",
+ "prices": {
+  "2027-01-01": {
+   "Sivri": 18807,
+   "Levant": 14895,
+   "Giresun": 21303
+  }
+ },
+ "carried": {}
+}

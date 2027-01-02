@@ -1,0 +1,13 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "bartin",
+ "unit": "kurus/kg",
+ "prices": {
+  "2027-01-01": {
+   "Sivri": 18672,
+   "Levant": 14463,
+   "Giresun": 21596
+  }
+ },
+ "carried": {}
+}

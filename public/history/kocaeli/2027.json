@@ -1,0 +1,13 @@
+{
+ "source": "https://www.findiktv.com/urunler/findik/fiyatlari",
+ "center": "kocaeli",
+ "unit": "kurus/kg",
+ "prices": {
+  "2027-01-01": {
+   "Sivri": 18565,
+   "Levant": 14699,
+   "Giresun": 21564
+  }
+ },
+ "carried": {}
+}
